@@ -1,0 +1,6 @@
+@ShippingInvoice_HostAddress = http://localhost:5125
+
+GET {{ShippingInvoice_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
