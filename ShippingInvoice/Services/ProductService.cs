@@ -68,7 +68,8 @@ public sealed class ProductService(IProductRepository productRepository) : IProd
             Price = productDto.Price,
             MinQty = productDto.MinQty,
             MaxQty = productDto.MaxQty,
-            UpdatedOn = DateTime.UtcNow
+            UpdatedOn = DateTime.UtcNow,
+            RowVersion = productDto.RowVersion
         };
 
         return productRepository.UpdateAsync(product, cancellationToken);
@@ -108,7 +109,8 @@ public sealed class ProductService(IProductRepository productRepository) : IProd
             MinQty = product.MinQty,
             MaxQty = product.MaxQty,
             AddedOn = product.AddedOn,
-            UpdatedOn = product.UpdatedOn
+            UpdatedOn = product.UpdatedOn,
+            RowVersion = product.RowVersion
         };
     }
 }

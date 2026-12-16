@@ -127,6 +127,9 @@ public sealed class InvoiceRepository(ApplicationDbContext dbContext) : IInvoice
             return null;
         }
 
+        //setting row version to original value to avoid concurrency issues
+        dbContext.Entry(existingInvoice).Property(x => x.RowVersion).OriginalValue = invoice.RowVersion;
+
         existingInvoice.ClientId = invoice.ClientId;
         existingInvoice.OrderId = invoice.OrderId;
         existingInvoice.Amount = invoice.Amount;

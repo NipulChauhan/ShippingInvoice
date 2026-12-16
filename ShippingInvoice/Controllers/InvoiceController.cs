@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
 
@@ -75,15 +76,25 @@ namespace ShippingInvoice.Controllers
         }
 
         [HttpPut("{invoiceId:int}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(InvoiceDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Update(int invoiceId, UpdateInvoiceDto invoice)
         {
             try
             {
                 var updated = await invoiceService.UpdateAsync(invoiceId, invoice);
                 return updated is null ? NotFound() : Ok(updated);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new ProblemDetails
+                {
+                    Title = "Concurrency conflict",
+                    Detail = "The record was modified by another user. Reload it and retry your changes.",
+                    Status = StatusCodes.Status409Conflict
+                });
             }
             catch (GeneralValidationException exception)
             {

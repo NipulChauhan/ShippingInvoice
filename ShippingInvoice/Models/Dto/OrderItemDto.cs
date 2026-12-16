@@ -12,6 +12,8 @@ public sealed class OrderItemDto
     public int Quantity { get; init; }
     public DateTime? AddedOn { get; init; }
     public DateTime? UpdatedOn { get; init; }
+
+    public byte[] RowVersion { get; init; } = [];
 }
 
 public sealed class CreateOrderItemDto
@@ -46,4 +48,7 @@ public sealed class UpdateOrderItemDto
 
     [Range(1, int.MaxValue)]
     public int Quantity { get; init; }
+
+    [Required, MinLength(8), MaxLength(8)]
+    public byte[] RowVersion { get; init; } = [];
 }

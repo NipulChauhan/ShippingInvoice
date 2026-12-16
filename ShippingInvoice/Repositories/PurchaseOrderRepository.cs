@@ -44,6 +44,7 @@ public sealed class PurchaseOrderRepository(ApplicationDbContext dbContext) : IP
             return false;
         }
 
+        dbContext.Entry(existingOrder).Property(order => order.RowVersion).OriginalValue = purchaseOrder.RowVersion;
         existingOrder.ClientId = purchaseOrder.ClientId;
         existingOrder.OrderAmount = purchaseOrder.OrderAmount;
         existingOrder.Taxes = purchaseOrder.Taxes;

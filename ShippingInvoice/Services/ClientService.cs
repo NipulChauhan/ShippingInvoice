@@ -32,6 +32,7 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
             Mobile = NormalizeMobile(clientDto.Mobile),
             Email = clientDto.Email.Trim(),
             IsActive = clientDto.IsActive,
+            CompanyId = clientDto.CompanyId,
             AddedOn = DateTime.UtcNow
         };
 
@@ -51,7 +52,9 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
             Address = clientDto.Address.Trim(),
             Mobile = NormalizeMobile(clientDto.Mobile),
             Email = clientDto.Email.Trim(),
-            IsActive = clientDto.IsActive
+            IsActive = clientDto.IsActive,
+            CompanyId = clientDto.CompanyId,
+            RowVersion = clientDto.RowVersion
         });
 
         return updatedClient is not null;
@@ -111,7 +114,9 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
         Mobile = client.Mobile?.TrimEnd(),
         Email = client.Email,
         IsActive = client.IsActive,
+        CompanyId = client.CompanyId,
         AddedOn = client.AddedOn,
-        UpdatedOn = client.UpdatedOn
+        UpdatedOn = client.UpdatedOn,
+        RowVersion = client.RowVersion
     };
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
 
@@ -52,12 +53,22 @@ namespace ShippingInvoice.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Update(int orderId, UpdatePurchaseOrderDto purchaseOrder)
         {
             try
             {
                 var updated = await purchaseOrderService.UpdateAsync(orderId, purchaseOrder);
                 return updated ? NoContent() : NotFound();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new ProblemDetails
+                {
+                    Title = "Concurrency conflict",
+                    Detail = "The record was modified by another user. Reload it and retry your changes.",
+                    Status = StatusCodes.Status409Conflict
+                });
             }
             catch (GeneralValidationException exception)
             {

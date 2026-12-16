@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ShippingInvoice.Models.Entities;
 
 public sealed class Invoice
@@ -13,6 +15,9 @@ public sealed class Invoice
     public string? Status { get; set; }
     public DateTime? InvoiceDate { get; set; }
     public DateTime? UpdateOn { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = [];
 
     public Client Client { get; set; } = null!;
 

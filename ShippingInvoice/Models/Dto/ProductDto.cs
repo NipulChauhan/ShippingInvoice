@@ -12,6 +12,8 @@ public sealed class ProductDto
     public int MaxQty { get; init; }
     public DateTime? AddedOn { get; init; }
     public DateTime? UpdatedOn { get; init; }
+
+    public byte[] RowVersion { get; init; } = [];
 }
 
 public sealed class CreateProductDto
@@ -40,4 +42,7 @@ public sealed class UpdateProductDto
     public decimal Price { get; init; }
     public int MinQty { get; init; }
     public int MaxQty { get; init; }
+
+    [Required, MinLength(8), MaxLength(8)]
+    public byte[] RowVersion { get; init; } = [];
 }

@@ -13,8 +13,10 @@ public sealed class InvoiceDto
     public decimal ShippingCost { get; init; }
     public string? PaymentMode { get; init; }
     public string? Status { get; init; }
-    public DateTime? InvoiceDate { get; init; }
+    public DateTime? InvoiceDate { get; init; }//its can be used as Added On
     public DateTime? UpdateOn { get; init; }
+
+    public byte[] RowVersion { get; init; } = [];
 }
 
 public sealed class CreateInvoiceDto
@@ -57,4 +59,7 @@ public sealed class UpdateInvoiceDto
     public string? Status { get; init; }
 
     public DateTime? InvoiceDate { get; init; }
+
+    [Required, MinLength(8), MaxLength(8)]
+    public byte[] RowVersion { get; init; } = [];
 }

@@ -42,6 +42,7 @@ public sealed class OrderItemRepository(ApplicationDbContext dbContext) : IOrder
             return false;
         }
 
+        dbContext.Entry(existingItem).Property(item => item.RowVersion).OriginalValue = orderItem.RowVersion;
         existingItem.OrderId = orderItem.OrderId;
         existingItem.ProductId = orderItem.ProductId;
         existingItem.ProductName = orderItem.ProductName;

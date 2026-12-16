@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ShippingInvoice.Models.Entities;
 
 public sealed class Product
@@ -10,6 +12,9 @@ public sealed class Product
     public int MaxQty { get; set; }
     public DateTime? AddedOn { get; set; }
     public DateTime? UpdatedOn { get; set; }
+
+    [Timestamp]
+    public byte[] RowVersion { get; set; } = [];
 
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }

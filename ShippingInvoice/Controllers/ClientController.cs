@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
 
@@ -9,7 +10,7 @@ namespace ShippingInvoice.Controllers
     public class ClientController(IClientService clientService) : ControllerBase
     {
         [HttpGet]
-        [ProducesResponseType(typeof(PagedResultDto<ClientDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IReadOnlyList<ClientDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<PagedResultDto<ClientDto>>> GetAll()
         {
@@ -34,7 +35,7 @@ namespace ShippingInvoice.Controllers
             try
             {
                 var createdClient = await clientService.AddAsync(client);
-                return CreatedAtAction(nameof(Add), new { clientId = createdClient.ClientId }, createdClient);
+                return CreatedAtAction(nameof(GetById), new { clientId = createdClient.ClientId }, createdClient);
             }
             catch (GeneralValidationException exception)
             {
@@ -51,12 +52,22 @@ namespace ShippingInvoice.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Update(int clientId, UpdateClientDto client)
         {
             try
             {
                 var updated = await clientService.UpdateAsync(clientId, client);
                 return updated ? NoContent() : NotFound();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(new ProblemDetails
+                {
+                    Title = "Concurrency conflict",
+                    Detail = "The record was modified by another user. Reload it and retry your changes.",
+                    Status = StatusCodes.Status409Conflict
+                });
             }
             catch (GeneralValidationException exception)
             {

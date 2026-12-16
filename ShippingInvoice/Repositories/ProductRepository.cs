@@ -46,6 +46,7 @@ public sealed class ProductRepository(ApplicationDbContext dbContext) : IProduct
             return false;
         }
 
+        dbContext.Entry(existingProduct).Property(item => item.RowVersion).OriginalValue = product.RowVersion;
         existingProduct.ProductName = product.ProductName;
         existingProduct.ProductCategory = product.ProductCategory;
         existingProduct.Price = product.Price;

@@ -46,7 +46,8 @@ public sealed class PurchaseOrderService(IPurchaseOrderRepository purchaseOrderR
             ClientId = orderDto.ClientId,
             OrderAmount = orderDto.OrderAmount,
             Taxes = orderDto.Taxes,
-            OrderDate = orderDto.OrderDate
+            OrderDate = orderDto.OrderDate,
+            RowVersion = orderDto.RowVersion
         }, cancellationToken);
     }
 
@@ -89,6 +90,7 @@ public sealed class PurchaseOrderService(IPurchaseOrderRepository purchaseOrderR
         ClientId = order.ClientId,
         OrderAmount = order.OrderAmount,
         Taxes = order.Taxes,
-        OrderDate = order.OrderDate
+        OrderDate = order.OrderDate,
+        RowVersion = order.RowVersion
     };
 }

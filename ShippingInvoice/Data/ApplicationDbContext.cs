@@ -6,6 +6,7 @@ namespace ShippingInvoice.Data;
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
 {
     public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Company> Companies => Set<Company>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Product> Products => Set<Product>();
@@ -25,8 +26,29 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             entity.Property(client => client.Mobile).HasColumnType("nchar(12)").IsFixedLength();
             entity.Property(client => client.Email).HasMaxLength(80).IsRequired();
             entity.Property(client => client.IsActive).HasDefaultValue(true);
+            entity.Property(client => client.CompanyId);
             entity.Property(client => client.AddedOn).HasColumnType("datetime");
             entity.Property(client => client.UpdatedOn).HasColumnType("datetime");
+            entity.HasOne(client => client.Company)
+                .WithMany(company => company.Clients)
+                .HasForeignKey(client => client.CompanyId)
+                .HasConstraintName("FK_Clients_Company")
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Company>(entity =>
+        {
+            entity.ToTable("Company", "dbo");
+            entity.HasKey(company => company.CompanyId).HasName("PK_Company");
+            entity.Property(company => company.CompanyId).UseIdentityColumn();
+            entity.Property(company => company.CompanyName).HasMaxLength(250).IsRequired();
+            entity.Property(company => company.Email).HasMaxLength(150).IsRequired();
+            entity.Property(company => company.Mobile).HasColumnType("nchar(15)").IsFixedLength();
+            entity.Property(company => company.Address).HasMaxLength(300);
+            entity.Property(company => company.PostalCode).HasColumnType("nchar(10)").IsFixedLength();
+            entity.Property(company => company.OperatingCurrency).HasColumnType("nchar(50)").IsFixedLength().IsRequired();
+            entity.Property(company => company.AddedOn).HasColumnType("datetime");
+            entity.Property(company => company.UpdatedOn).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<Invoice>(entity =>

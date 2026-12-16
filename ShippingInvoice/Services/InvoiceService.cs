@@ -99,6 +99,7 @@ public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvo
             PaymentMode = NormalizeOptional(invoiceDto.PaymentMode),
             Status = NormalizeOptional(invoiceDto.Status),
             //InvoiceDate = invoiceDto.InvoiceDate
+            RowVersion = invoiceDto.RowVersion
         }, cancellationToken);
         return invoice is null ? null : ToDto(invoice);
     }
@@ -173,6 +174,7 @@ public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvo
         PaymentMode = invoice.PaymentMode,
         Status = invoice.Status,
         InvoiceDate = invoice.InvoiceDate,
-        UpdateOn = invoice.UpdateOn
+        UpdateOn = invoice.UpdateOn,
+        RowVersion = invoice.RowVersion
     };
 }

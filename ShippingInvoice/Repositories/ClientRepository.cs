@@ -42,11 +42,15 @@ namespace ShippingInvoice.Repositories
             if (oldClient is null)
                 return null!;
 
+            dbContext.Entry(oldClient).Property(x => x.RowVersion).OriginalValue = client.RowVersion;
+
             // Update the properties of the existing client
             oldClient.OperatingName = client.OperatingName;
             oldClient.Email = client.Email;
             oldClient.Mobile = client.Mobile;
             oldClient.Address = client.Address;
+            oldClient.IsActive = client.IsActive;
+            oldClient.CompanyId = client.CompanyId;
             oldClient.UpdatedOn = DateTime.UtcNow;
 
             await dbContext.SaveChangesAsync();

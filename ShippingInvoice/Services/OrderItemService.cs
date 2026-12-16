@@ -50,7 +50,8 @@ public sealed class OrderItemService(IOrderItemRepository orderItemRepository) :
             ProductName = itemDto.ProductName.Trim(),
             Price = itemDto.Price,
             Quantity = itemDto.Quantity,
-            UpdatedOn = DateTime.UtcNow
+            UpdatedOn = DateTime.UtcNow,
+            RowVersion = itemDto.RowVersion
         }, cancellationToken);
     }
 
@@ -97,6 +98,7 @@ public sealed class OrderItemService(IOrderItemRepository orderItemRepository) :
         Price = item.Price,
         Quantity = item.Quantity,
         AddedOn = item.AddedOn,
-        UpdatedOn = item.UpdatedOn
+        UpdatedOn = item.UpdatedOn,
+        RowVersion = item.RowVersion
     };
 }
