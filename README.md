@@ -1,5 +1,8 @@
 # ShippingInvoice
 
+## Database and Data
+SQL file has been added in folder "Data/Script", it contains all the data and also sample data.
+
 ## Authentication and company access
 
 The API uses JWT bearer authentication. Configure these values through environment variables or .NET user secrets; do not commit a signing key:
