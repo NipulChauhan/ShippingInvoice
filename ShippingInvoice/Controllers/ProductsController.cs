@@ -1,12 +1,15 @@
-using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace ShippingInvoice.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public sealed class ProductsController(IProductService productService) : ControllerBase
 {
     [HttpGet]
@@ -55,12 +58,22 @@ public sealed class ProductsController(IProductService productService) : Control
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(int productId, UpdateProductDto product, CancellationToken cancellationToken)
     {
         try
         {
             var updated = await productService.UpdateAsync(productId, product, cancellationToken);
             return updated ? NoContent() : NotFound();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Concurrency conflict",
+                Detail = "The record was modified by another user. Reload it and retry your changes.",
+                Status = StatusCodes.Status409Conflict
+            });
         }
         catch (GeneralValidationException exception)
         {
@@ -76,9 +89,22 @@ public sealed class ProductsController(IProductService productService) : Control
     [HttpDelete("{productId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(int productId, CancellationToken cancellationToken)
     {
-        var deleted = await productService.DeleteAsync(productId, cancellationToken);
-        return deleted ? NoContent() : NotFound();
+        try
+        {
+            var deleted = await productService.DeleteAsync(productId, cancellationToken);
+            return deleted ? NoContent() : NotFound();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Concurrency conflict",
+                Detail = "The record was modified by another user. Reload it and retry your changes.",
+                Status = StatusCodes.Status409Conflict
+            });
+        }
     }
 }
