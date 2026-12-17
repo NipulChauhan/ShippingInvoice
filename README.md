@@ -1,7 +1,7 @@
 # ShippingInvoice
 
 ## Database and Data
-SQL file has been added in folder "Data/Script", it contains all the data and also sample data.
+SQL file has been added in folder "Data/Script", it contains all the tables with relation and also sample data.
 
 ## Authentication and company access
 
