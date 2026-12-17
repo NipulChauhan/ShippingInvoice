@@ -4,7 +4,9 @@ using ShippingInvoice.Repositories;
 
 namespace ShippingInvoice.Services;
 
-public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvoiceService
+public sealed class InvoiceService(
+    IInvoiceRepository invoiceRepository,
+    IEntityAccessService entityAccessService) : IInvoiceService
 {
     public Task<InvoiceSummaryDto> GetSummaryAsync(
         DateTime? fromDate = null,
@@ -64,6 +66,8 @@ public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvo
         ArgumentNullException.ThrowIfNull(invoiceDto);
         ValidateInvoice(invoiceDto.ClientId, invoiceDto.OrderId, invoiceDto.Amount, invoiceDto.Taxes,
             invoiceDto.ShippingCost, invoiceDto.PaymentMode, invoiceDto.Status);
+        await entityAccessService.EnsureClientAccessibleAsync(invoiceDto.ClientId, cancellationToken);
+        await entityAccessService.EnsurePurchaseOrderAccessibleAsync(invoiceDto.OrderId, invoiceDto.ClientId, cancellationToken);
 
         var invoice = new Invoice
         {
@@ -87,6 +91,8 @@ public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvo
         ValidateId(invoiceId, nameof(invoiceId));
         ValidateInvoice(invoiceDto.ClientId, invoiceDto.OrderId, invoiceDto.Amount, invoiceDto.Taxes,
             invoiceDto.ShippingCost, invoiceDto.PaymentMode, invoiceDto.Status);
+        await entityAccessService.EnsureClientAccessibleAsync(invoiceDto.ClientId, cancellationToken);
+        await entityAccessService.EnsurePurchaseOrderAccessibleAsync(invoiceDto.OrderId, invoiceDto.ClientId, cancellationToken);
 
         var invoice = await invoiceRepository.UpdateInvoiceAsync(new Invoice
         {
@@ -98,7 +104,7 @@ public sealed class InvoiceService(IInvoiceRepository invoiceRepository) : IInvo
             ShippingCost = invoiceDto.ShippingCost,
             PaymentMode = NormalizeOptional(invoiceDto.PaymentMode),
             Status = NormalizeOptional(invoiceDto.Status),
-            //InvoiceDate = invoiceDto.InvoiceDate
+            InvoiceDate = invoiceDto.InvoiceDate,
             RowVersion = invoiceDto.RowVersion
         }, cancellationToken);
         return invoice is null ? null : ToDto(invoice);

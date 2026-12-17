@@ -13,4 +13,5 @@ public sealed class Company
     public DateTime? UpdatedOn { get; set; }
 
     public ICollection<Client> Clients { get; set; } = new List<Client>();
+    public ICollection<User> Users { get; set; } = new List<User>();
 }

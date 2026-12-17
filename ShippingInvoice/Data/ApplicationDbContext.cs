@@ -1,16 +1,25 @@
 using Microsoft.EntityFrameworkCore;
+using ShippingInvoice.Authentication;
 using ShippingInvoice.Models.Entities;
 
 namespace ShippingInvoice.Data;
 
-public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public sealed class ApplicationDbContext(
+    DbContextOptions<ApplicationDbContext> options,
+    IRequestUserContext requestUserContext) : DbContext(options)
 {
+    private bool IsAuthenticated => requestUserContext.IsAuthenticated;
+    private bool CanAccessAllCompanies => requestUserContext.CanAccessAllCompanies;
+    private bool HasCompanyScope => requestUserContext.HasCompanyScope;
+    private int? CurrentCompanyId => requestUserContext.CompanyId;
+
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -19,6 +28,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         modelBuilder.Entity<Client>(entity =>
         {
             entity.ToTable("Clients", "dbo");
+            entity.HasQueryFilter(client => IsAuthenticated &&
+                (CanAccessAllCompanies || (HasCompanyScope && client.CompanyId == CurrentCompanyId)));
             entity.HasKey(client => client.ClientId).HasName("PK_Clients");
             entity.Property(client => client.ClientId).UseIdentityColumn();
             entity.Property(client => client.OperatingName).HasMaxLength(300).IsRequired();
@@ -39,6 +50,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         modelBuilder.Entity<Company>(entity =>
         {
             entity.ToTable("Company", "dbo");
+            entity.HasQueryFilter(company => IsAuthenticated &&
+                (CanAccessAllCompanies || (HasCompanyScope && company.CompanyId == CurrentCompanyId)));
             entity.HasKey(company => company.CompanyId).HasName("PK_Company");
             entity.Property(company => company.CompanyId).UseIdentityColumn();
             entity.Property(company => company.CompanyName).HasMaxLength(250).IsRequired();
@@ -49,11 +62,31 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             entity.Property(company => company.OperatingCurrency).HasColumnType("nchar(50)").IsFixedLength().IsRequired();
             entity.Property(company => company.AddedOn).HasColumnType("datetime");
             entity.Property(company => company.UpdatedOn).HasColumnType("datetime");
+            entity.HasMany(company => company.Users)
+                .WithOne(user => user.Company)
+                .HasForeignKey(user => user.CompanyId)
+                .HasConstraintName("FK_Users_Company")
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.ToTable("Users", "dbo");
+            entity.HasKey(user => user.UserId).HasName("PK_Users");
+            entity.Property(user => user.UserId).UseIdentityColumn();
+            entity.Property(user => user.Name).HasMaxLength(150).IsRequired();
+            entity.Property(user => user.Email).HasMaxLength(100).IsRequired();
+            entity.Property(user => user.PasswordHash).HasColumnName("Password").HasMaxLength(100).IsRequired();
+            entity.Property(user => user.Role).HasMaxLength(30).IsRequired();
+            entity.Property(user => user.AddedOn).HasColumnType("datetime");
+            entity.Property(user => user.UpdatedOn).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<Invoice>(entity =>
         {
             entity.ToTable("Invoices", "dbo");
+            entity.HasQueryFilter(invoice => IsAuthenticated &&
+                (CanAccessAllCompanies || (HasCompanyScope && Clients.Any(client => client.ClientId == invoice.ClientId))));
             entity.HasKey(invoice => invoice.InvoiceId).HasName("PK_Invoices");
             entity.Property(invoice => invoice.InvoiceId).UseIdentityColumn();
             entity.Property(invoice => invoice.InvoiceNumber).HasMaxLength(80).IsRequired();
@@ -79,6 +112,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         modelBuilder.Entity<OrderItem>(entity =>
         {
             entity.ToTable("OrderItem", "dbo");
+            entity.HasQueryFilter(item => IsAuthenticated &&
+                (CanAccessAllCompanies || (HasCompanyScope && PurchaseOrders.Any(order => order.OrderId == item.OrderId))));
             entity.HasKey(item => item.OrderItemId).HasName("PK_OrderItem");
             entity.Property(item => item.OrderItemId).UseIdentityColumn();
             entity.Property(item => item.ProductName).HasMaxLength(150).IsRequired();
@@ -112,6 +147,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         modelBuilder.Entity<PurchaseOrder>(entity =>
         {
             entity.ToTable("PurchaseOrder", "dbo");
+            entity.HasQueryFilter(order => IsAuthenticated &&
+                (CanAccessAllCompanies || (HasCompanyScope && Clients.Any(client => client.ClientId == order.ClientId))));
             entity.HasKey(order => order.OrderId).HasName("PK_PurchaseOrder");
             entity.Property(order => order.OrderId).UseIdentityColumn();
             entity.Property(order => order.OrderAmount).HasPrecision(15, 2);

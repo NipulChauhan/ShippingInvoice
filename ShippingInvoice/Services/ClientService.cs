@@ -1,11 +1,15 @@
 ﻿using System.Net.Mail;
+using ShippingInvoice.Authentication;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Models.Entities;
 using ShippingInvoice.Repositories;
 
 namespace ShippingInvoice.Services;
 
-public sealed class ClientService(IClientRepository clientRepository) : IClientService
+public sealed class ClientService(
+    IClientRepository clientRepository,
+    IEntityAccessService entityAccessService,
+    IRequestUserContext requestUserContext) : IClientService
 {
     public async Task<IReadOnlyList<ClientDto>> GetAllAsync()
     {
@@ -24,6 +28,8 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
     {
         ArgumentNullException.ThrowIfNull(clientDto);
         ValidateClient(clientDto.OperatingName, clientDto.Address, clientDto.Mobile, clientDto.Email);
+        var companyId = requestUserContext.CanAccessAllCompanies ? clientDto.CompanyId : requestUserContext.CompanyId;
+        await entityAccessService.EnsureCompanyAccessibleAsync(companyId);
 
         var client = new Client
         {
@@ -32,7 +38,7 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
             Mobile = NormalizeMobile(clientDto.Mobile),
             Email = clientDto.Email.Trim(),
             IsActive = clientDto.IsActive,
-            CompanyId = clientDto.CompanyId,
+            CompanyId = companyId,
             AddedOn = DateTime.UtcNow
         };
 
@@ -44,6 +50,8 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
         ArgumentNullException.ThrowIfNull(clientDto);
         ValidateId(clientId, nameof(clientId));
         ValidateClient(clientDto.OperatingName, clientDto.Address, clientDto.Mobile, clientDto.Email);
+        var companyId = requestUserContext.CanAccessAllCompanies ? clientDto.CompanyId : requestUserContext.CompanyId;
+        await entityAccessService.EnsureCompanyAccessibleAsync(companyId);
 
         var updatedClient = await clientRepository.UpdateClientAsync(new Client
         {
@@ -53,7 +61,7 @@ public sealed class ClientService(IClientRepository clientRepository) : IClientS
             Mobile = NormalizeMobile(clientDto.Mobile),
             Email = clientDto.Email.Trim(),
             IsActive = clientDto.IsActive,
-            CompanyId = clientDto.CompanyId,
+            CompanyId = companyId,
             RowVersion = clientDto.RowVersion
         });
 

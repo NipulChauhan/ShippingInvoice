@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
@@ -8,6 +9,7 @@ namespace ShippingInvoice.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public sealed class ProductsController(IProductService productService) : ControllerBase
 {
     [HttpGet]

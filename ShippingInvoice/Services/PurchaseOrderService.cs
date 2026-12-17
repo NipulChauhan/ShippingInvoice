@@ -4,7 +4,9 @@ using ShippingInvoice.Repositories;
 
 namespace ShippingInvoice.Services;
 
-public sealed class PurchaseOrderService(IPurchaseOrderRepository purchaseOrderRepository) : IPurchaseOrderService
+public sealed class PurchaseOrderService(
+    IPurchaseOrderRepository purchaseOrderRepository,
+    IEntityAccessService entityAccessService) : IPurchaseOrderService
 {
     public async Task<IReadOnlyList<PurchaseOrderDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -23,6 +25,7 @@ public sealed class PurchaseOrderService(IPurchaseOrderRepository purchaseOrderR
     {
         ArgumentNullException.ThrowIfNull(orderDto);
         ValidateOrder(orderDto.ClientId, orderDto.OrderAmount, orderDto.Taxes, orderDto.OrderDate);
+        await entityAccessService.EnsureClientAccessibleAsync(orderDto.ClientId, cancellationToken);
 
         var order = new PurchaseOrder
         {
@@ -34,13 +37,14 @@ public sealed class PurchaseOrderService(IPurchaseOrderRepository purchaseOrderR
         return ToDto(await purchaseOrderRepository.AddAsync(order, cancellationToken));
     }
 
-    public Task<bool> UpdateAsync(int orderId, UpdatePurchaseOrderDto orderDto, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateAsync(int orderId, UpdatePurchaseOrderDto orderDto, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(orderDto);
         ValidateId(orderId, nameof(orderId));
         ValidateOrder(orderDto.ClientId, orderDto.OrderAmount, orderDto.Taxes, orderDto.OrderDate);
+        await entityAccessService.EnsureClientAccessibleAsync(orderDto.ClientId, cancellationToken);
 
-        return purchaseOrderRepository.UpdateAsync(new PurchaseOrder
+        return await purchaseOrderRepository.UpdateAsync(new PurchaseOrder
         {
             OrderId = orderId,
             ClientId = orderDto.ClientId,

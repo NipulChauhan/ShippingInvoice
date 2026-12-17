@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Services;
@@ -7,6 +8,7 @@ namespace ShippingInvoice.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ClientController(IClientService clientService) : ControllerBase
     {
         [HttpGet]

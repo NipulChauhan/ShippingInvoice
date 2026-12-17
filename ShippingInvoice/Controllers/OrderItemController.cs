@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ShippingInvoice.Models.Dto;
 using ShippingInvoice.Models.Entities;
@@ -9,6 +10,7 @@ namespace ShippingInvoice.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class OrderItemController(IOrderItemService orderItemService) : ControllerBase
     {
         [HttpGet("{orderItemId:int}")]
